@@ -1,5 +1,6 @@
 try:
     # attempt to import class 'Collection' from the implementation module
+    # 'type: ignore' avoids VSCode marking if module is not present
     from .collection_impl import Collection # type: ignore
 
 except ImportError:
@@ -8,3 +9,7 @@ except ImportError:
 
 # import 'main()' function from 'driver.py'
 from .driver import main
+
+
+# restrict exports including non-underscored names
+__all__ = ["Collection"]

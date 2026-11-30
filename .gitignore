@@ -13,13 +13,15 @@ README.md
 dist/
 *.rst
 
-# tmp files and directories
+# tmp files and other folders
 *tmp/
 *temp/
 *.tmp
 *.temp
+markup/
+branches/
 
-# log files and directories
+# log files and folders
 *log/
 *logs/
 *.log

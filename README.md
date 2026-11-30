@@ -49,20 +49,24 @@ with methods:
 
 - *factorize( n )* - return prime factors of *n*.
 
-*"Calculator"* is a singleton component.
+*"Calculator"* is a singleton component. Python documentation is avilable for
+[*Calculator*](https://sgra64.github.io/py-fun.github.io/src.calculator.html).
 
 
 Component *"Collection"* provides *list* and *set* methods:
 
-- *contains( s, e )* - calculate the number of times element *e* is in *s*,
+- *size()* - return the number of elements in the *Collection*,
 
-- *zip(s, p)* - pair consequitive elements from *s* and *p*,
+- *contains( e )* - return if element *e* is in the *Collection*,
 
-- *pset( s )* - calculate the powerset of *s*,
+- *zip(s, p)* - return a new *Collection* with pairs zipped elements from *s* and *p*,
 
-- *perm( p )* - calculate permutations of *p*,
+- *pset()* - return the *powerset* of the *Collection*,
 
-*"Collection"* is an instantiatable component.
+- *perm()* - return *permutations* of the *Collection*,
+
+*"Collection"* is an instantiatable component. Python documentation is avilable for
+[*Collections*](https://sgra64.github.io/py-fun.github.io/src.collections.html).
 
 
 ---
@@ -82,9 +86,11 @@ Steps:
 
 1. Step: [*Extend the Calculator*](#7-extend-the-calculator).
 
-1. Step: [*Check Project into Local git Repository*](#8-check-project-into-local-git-repository).
+1. Step: [*Implement Collection*](#8-implement-collection).
 
-1. Step: [*Push Project to Remote *git* Repository*](#9-push-project-to-remote-git-repository).
+1. Step: [*Check Project into Local git Repository*](#9-check-project-into-local-git-repository).
+
+1. Step: [*Push Project to Remote *git* Repository*](#10-push-project-to-remote-git-repository).
 <!-- 
 1. Step: [*Unit Tests*](#9-unit-tests).
 
@@ -138,24 +144,35 @@ mkdir py-fun                    # create the new project 'py-fun'
 
 cd py-fun                       # cd into the new project
 
-mkdir -p src/calculator         # make the directory for the 'Calculator'
-mkdir -p tests/calculator       # make directory for 'Calculator' tests
+mkdir -p src/calculator         # make/create the directory for the 'Calculator'
+mkdir -p tests/calculator       # make/create directory for 'Calculator' tests
+mkdir -p docs                   # make/create directory for docs
 
 # fetch files from the repository
 url="https://raw.githubusercontent.com/sgra64/py-fun/refs/heads/main"
-curl -o makefile $url/makefile          # fetch 'makefile' from URL
+curl -o Makefile $url/Makefile          # fetch 'Makefile' from URL
 curl -o requirements.txt $url/requirements.txt
 
 # fetch more files from the repository
-files=(makefile requirements.txt
-    setup.py
+files=(.gitignore
+    .keep
     main.py
-    src/main.py
-    src/__init__.py
-    src/import_module.py
-    src/calculator/__init__.py
-    src/calculator/main.py
+    Makefile
+    pytest.ini
+    requirements.txt
+    setup.py
     src/calculator/calculator.py
+    src/calculator/driver.py
+    src/calculator/__init__.py
+    src/__init__.py
+    tests/calculator/test_calculator.py
+    tests/calculator/__init__.py
+    tests/__init__.py
+    docs/.keep
+    docs/conf.py
+    docs/conf_ORIG.py
+    docs/index.rst
+    docs/Makefile
 )
 for file in ${files[@]}; do
     echo -e "\n  --> " $file
@@ -168,20 +185,31 @@ find .                          # show project scaffold
 Output shows the files of the project:
 
 ```
-main.py
-makefile
-requirements.txt
-setup.py
-src
-src/calculator
-src/calculator/calculator.py
-src/calculator/main.py
-src/calculator/__init__.py
-src/import_module.py
-src/main.py
-src/__init__.py
-tests
-tests/calculator
+.
+./.gitignore
+./.keep
+./docs
+./docs/.keep
+./docs/conf.py
+./docs/conf_ORIG.py
+./docs/index.rst
+./docs/Makefile
+./main.py
+./Makefile
+./pytest.ini
+./requirements.txt
+./setup.py
+./src
+./src/calculator
+./src/calculator/calculator.py
+./src/calculator/driver.py
+./src/calculator/__init__.py
+./src/__init__.py
+./tests
+./tests/calculator
+./tests/calculator/test_calculator.py
+./tests/calculator/__init__.py
+./tests/__init__.py
 ```
 
 The diagram shows the project structure (scaffold):
@@ -190,22 +218,31 @@ The diagram shows the project structure (scaffold):
 <workspace>             # workspace with Python projects
  |
  +-<py-fun>                 # project directory
- |  +--makefile                 # project build file
+ |  +--.gitignore               # files for git to ignore
+ |  +--.keep                    # files to keep for 'make clean'
+ |  +--Makefile                 # project build file
  |  +--requirements.txt         # installation dependencies
+ |  +--setup.py                 # used for packaging distribution
+ |  +--pytest.ini               # config file for 'pytest'
  |  |
- |  +--main.py                  # main driver, launches 'src/main.py'
+ |  +--main.py                  # main program to run: python -m main
  |  +-<src>                     # project source code
- |  |  +--__init.py__           # package file
- |  |  +--import_module.py      # programmatic module import
- |  |  +--main.py               # main driver that runs code
+ |  |  +--__init.py__           # package file for package 'src'
  |  |  |
  |  |  +-<calculator>           # package 'calculator'
- |  |  |  +--__init.py__        # package is collection of modules
- |  |  |  +--calculator.py      # module calculator (class)
- |  |  |  +--main.py            # package driver
+ |  |  |  +--__init.py__        # package file
+ |  |  |  +--calculator.py      # module calculator (with class 'Calculator')
+ |  |  |  +--driver.py          # driver code to run example
  |  |
  |  +-<tests>                   # project test code
- |     +-<calculator>           # sub-directory for 'Calculator' test code
+ |  |  +--__init.py__           # package file used by tests
+ |  |  +-<calculator>           # sub-directory for 'Calculator' test-code
+ |  |  |  +--__init.py__        # package file
+ |  |  |  +--test_calculator.py # test-code for calculator
+ |  |
+ |  +-<docs>                    # folder to generate sphinx html-docs
+ |     +--.keep, Makefile, conf.py, index.rst   # files to generate docs
+ | 
 ```
 
 
@@ -249,8 +286,8 @@ Steps:
 1. Commit file *main.py* and folder *src* with the commit message:
     `"add src"`.
 
-1. Commit files *makefile* and *requirements.txt* with the commit message:
-    `"add makefile, requirements.txt"` and tag as *"base"*.
+1. Commit files *Makefile* and *requirements.txt* with the commit message:
+    `"add Makefile, requirements.txt"` and tag as *"base"*.
 
     Show the commit log:
 
@@ -259,7 +296,7 @@ Steps:
     git log --oneline
     ```
     ```
-    a5f5bc1 (HEAD -> main, tag: base) add makefile, requirements.txt
+    a5f5bc1 (HEAD -> main, tag: base) add Makefile, requirements.txt
     e0074bc add src
     95dd980 add .gitignore
     3dffdb7 (tag: root) root commit (empty)
@@ -281,7 +318,7 @@ Steps:
     ```
     ```
     * git-modules 95dd980 add .gitignore
-    main        a5f5bc1 add makefile, requirements.txt
+    main        a5f5bc1 add Makefile, requirements.txt
 
     95dd980 (HEAD -> git-modules) add .gitignore
     3dffdb7 (tag: root) root commit (empty)
@@ -370,27 +407,32 @@ The project has now  installed the two *git-submodules*.
 
 ```sh
 # show project content
-ls -la
+ls -laFog
 ```
 ```
-total 31
-drwxr-xr-x 1 svgr2 Kein    0 Oct 25 21:14 .
-drwxr-xr-x 1 svgr2 Kein    0 Oct 25 19:48 ..
-drwxr-xr-x 1 svgr2 Kein    0 Oct 25 21:12 .devcontainer     <-- new git-module
-drwxr-xr-x 1 svgr2 Kein    0 Oct 25 21:15 .git
--rw-r--r-- 1 svgr2 Kein  408 Oct 25 20:42 .gitignore
--rw-r--r-- 1 svgr2 Kein  195 Oct 25 21:12 .gitmodules       <-- gitmodules file
-drwxr-xr-x 1 svgr2 Kein    0 Oct 25 21:02 .vscode           <-- new git-module
--rw-r--r-- 1 svgr2 Kein   60 Oct 25 21:14 main.py
--rw-r--r-- 1 svgr2 Kein 1168 Oct 25 21:14 makefile
--rw-r--r-- 1 svgr2 Kein 1079 Oct 25 21:14 requirements.txt
-drwxr-xr-x 1 svgr2 Kein    0 Oct 25 21:14 src
-drwxr-xr-x 1 svgr2 Kein    0 Oct 25 19:49 tests
+total 128
+drwxr-xr-x 1     0 Nov 22 16:06 ./
+drwxr-xr-x 1     0 Nov  8 23:36 ../
+drwxr-xr-x 1     0 Nov  8 23:32 .devcontainer/      <-- new git-module
+drwxr-xr-x 1     0 Nov 22 16:06 .git/
+-rw-r--r-- 1   557 Nov 22 14:16 .gitignore
+-rw-r--r-- 1   195 Nov 22 16:06 .gitmodules         <-- gitmodules file
+-rw-r--r-- 1   953 Nov 22 14:29 .keep
+drwxr-xr-x 1     0 Nov  8 23:31 .vscode/            <-- new git-module
+drwxr-xr-x 1     0 Nov 22 14:16 docs/
+-rw-r--r-- 1    60 Nov  9 14:45 main.py
+-rw-r--r-- 1  2552 Nov 22 15:51 Makefile
+-rw-r--r-- 1    58 Nov 22 15:30 pytest.ini
+-rw-r--r-- 1 48010 Nov 22 16:04 README.md
+-rw-r--r-- 1  1292 Nov 22 14:16 requirements.txt
+-rw-r--r-- 1  1374 Nov 22 14:16 setup.py
+drwxr-xr-x 1     0 Nov 22 15:57 src/
+drwxr-xr-x 1     0 Nov 22 15:51 tests/
 ```
 
 The project now has the following *branch*-structure:
 
-<img src="markup/img/git-2-main-modules.png" width="400"/>
+<img src="https://raw.githubusercontent.com/sgra64/py-fun/refs/heads/markup/img/git-2-main-modules.png" width="400"/>
 
 *Git-submodules* can be validated for updates that may have been issued:
 
@@ -523,7 +565,7 @@ Steps of the *Build Process* are:
 1. Packaging to the *"executable artifact"*, e.g. *package_name-version.tar.gz*.
 
 For the project, steps of the *Build Process* are implemented as *make* goals
-in the [*makefile*](makefile):
+in the [*Makefile*](Makefile):
 
 1. Dependencies are implicitely acquired with every *Maven* command.
 
@@ -575,17 +617,14 @@ make build              # perform all build steps
 ### 5. Create the *Calculator*
 
 Create a component called *Calculator* in `src/calculator` such that it
-provides the indicated functions such that it can be imported and used in
-[*src/main.py*](src/main.py):
+can be imported and used.
 
-```py
-from .calculator import main as main_
+Module [*src/calculator/driver.py*](src/calculator/driver.py)
+implements the *main()* function of the package.
+It is imported (thus exported by the package) in
+[*src/calculator/__init__.py*](src/calculator/__init__.py).
 
-def main():
-    main_()
-```
-
-Module *src/calculator/main.py* implements the *main()* function invoked:
+Module [*src/calculator/driver.py*](src/calculator/driver.py):
 
 ```py
 from . import Calculator
@@ -604,11 +643,13 @@ the *Calculator* object. This is achieved in package-initialization
 `calculator/__init__.py`:
 
 ```py
-# export class 'Calculator' from local module './calculator.py'
 from .calculator import Calculator
 
-# export 'main()' from local './main.py'
-from .main import main
+# import 'main()' function from 'driver.py'
+from .driver import main
+
+# restrict exports including non-underscored names
+__all__ = ["Calculator"]
 ```
 
 File `__init__.py` executes when the *package* (a folder) is imported for the
@@ -770,15 +811,260 @@ expr=[
     '',
 ] if _run_list else []
 ```
-
+<!-- 
 Correct results can also be found in [*results.txt*](results.txt).
+ -->
+
+<!-- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -->
+
+&nbsp;
+---
+### 8. Implement *Collection*
+
+Review class
+[*src/collections/collection.py*](src/collections/collection.py) that defines
+a generic collection class that can accept numerical or string literals as
+a list or set (parameter: `asSet=True`) or lists and sets as elements.
+
+The driver class:
+[*src/collections/driver.py*](src/collections/driver.py)
+contains the *main()* function that creates example collections and
+outputs results:
+
+```py
+from typing import Any
+from . import Collection
+
+def main():
+    c1 = Collection('a', 'b', 'c')
+    c2 = Collection(1, 2, 3)
+    c3 = Collection(1, 2, 3, asSet=True)
+    c4 = Collection([])
+    c5 = Collection([], asSet=True)
+    c6 = Collection([1, 2, 3])
+    c7 = Collection([1, 2, 3], asSet=True)
+    c8 = Collection({})
+    c9 = Collection({}, asSet=True)
+    c10 = Collection({1, 2, 3})
+    c11 = Collection({1, 2, 3}, asSet=True)
+    # 
+    print(f' c1 = Collection(\'a\', \'b\', \'c\'):           -> {c1}')
+    print(f' c2 = Collection(1, 2, 3):                 -> {c2}')
+    print(f' c3 = Collection(1, 2, 3, asSet=True):     -> {c3}')
+    print(f' c4 = Collection([]):                      -> {c4}')
+    print(f' c5 = Collection([], asSet=True):          -> {c5}')
+    print(f' c6 = Collection([1, 2, 3]):               -> {c6}')
+    print(f' c7 = Collection([1, 2, 3], asSet=True):   -> {c7}')
+    print(f' c8 = Collection({{}}):                      -> {c8}')
+    print(f' c9 = Collection({{}}, asSet=True):          -> {c9}')
+    print(f'c10 = Collection({{1, 2, 3}}):               -> {c10}')
+    print(f'c11 = Collection({{1, 2, 3}}, asSet=True):   -> {c11}')
+
+    print(f'\nCollection.zip(c1, c2): {Collection.zip(c1, c2)}')
+
+    # print(f'\nc2.pset(): {c2.pset()}')
+    # print(f'c2.pset_gen(): {list(c2.pset_gen())}')
+    # print(f'c2.pset_gen():')
+    # for subset in c2.pset_gen():
+    #     print(f" -> {'{}' if not subset else subset}")
+    # # 
+    # print(f'\nc2.perm():')
+    # for p in c2.perm():
+    #     print(f" -> {p}")
+    # # 
+```
+
+**Task 1:** implement basic functions such as *zip()*. Ignore more
+complex functions *pset()* and *perm()* for now. Run the code.
+The following output should appear:
+
+```
+ c1 = Collection('a', 'b', 'c'):           -> ['a', 'b', 'c']
+ c2 = Collection(1, 2, 3):                 -> [1, 2, 3]
+ c3 = Collection(1, 2, 3, asSet=True):     -> {1, 2, 3}
+ c4 = Collection([]):                      -> [[]]
+ c5 = Collection([], asSet=True):          -> {()}
+ c6 = Collection([1, 2, 3]):               -> [[1, 2, 3]]
+ c7 = Collection([1, 2, 3], asSet=True):   -> {(1, 2, 3)}
+ c8 = Collection({}):                      -> [{}]
+ c9 = Collection({}, asSet=True):          -> {{}}
+c10 = Collection({1, 2, 3}):               -> [{1, 2, 3}]
+c11 = Collection({1, 2, 3}, asSet=True):   -> {{1, 2, 3}}
+
+Collection.zip(c1, c2): [('a', 1), ('b', 2), ('c', 3)]
+```
+
+Run tests in the *VSCode* IDE and in the terminal:
+
+```sh
+# run calculator tests ignoring the collection tests
+pytest -v --ignore-glob='tests/collections*'
+```
+
+
+<!-- - - - -->
+&nbsp;
+
+**Task 2:** run tests in
+[*tests/collections/test_collection.py*](tests/collections/test_collection.py)
+ignoring powerset and permutation tests (for now):
+
+```sh
+pytest -v \
+    --ignore=tests/collections/test_collection_pset.py \
+    --ignore=tests/collections/test_collection_perm.py
+```
+
+
+<!-- - - - -->
+**Task 3:** implement method *pset()* that produces the powerset of a collection:
+
+```py
+def pset(_self) -> set[set[T]]:
+    """
+    Return the power set of this Collection using backtracking.
+
+    Returns:
+        The power set of this Collection.
+    """
+    return set()
+```
+<!-- 
+```py
+def pset_gen(self) -> Iterator['set[T]']:
+    """
+    Generator that yields each subset using backtracking.
+    
+    Returns:
+        Generator object for the power set of this Collection.
+    """
+```
+ -->
+
+Un-comment driver code:
+
+```py
+print(f'\nc2.pset(): {c2.pset()}')
+print(f'c2.pset_gen(): {list(c2.pset_gen())}')
+# 
+print(f'c2.pset_gen():')
+for subset in c2.pset_gen():
+    print(f" -> {'{}' if not subset else subset}")
+```
+
+Running the code should produce the power set of collection *c2* ({1, 2, 3}):
+
+```
+c2.pset(): [set(), {3}, {2}, {2, 3}, {1}, {1, 3}, {1, 2}, {1, 2, 3}]
+c2.pset_gen(): [set(), {3}, {2}, {2, 3}, {1}, {1, 3}, {1, 2}, {1, 2, 3}]
+c2.pset_gen():
+ -> {}
+ -> {3}
+ -> {2}
+ -> {2, 3}
+ -> {1}
+ -> {1, 3}
+ -> {1, 2}
+ -> {1, 2, 3}
+```
+
+Run the tests in
+[*tests/collections/test_collection_pset.py*](tests/collections/test_collection_pset.py)
+ignoring the permutation tests:
+
+```sh
+pytest -v \
+    --ignore=tests/collections/test_collection.py \
+    --ignore=tests/collections/test_collection_perm.py
+```
+
+
+<!-- - - - -->
+
+&nbsp;
+
+**Task 4:** implement method *perm()* that produces all permutations of a collection:
+
+```py
+print(f'\nc2.perm():')
+for p in c2.perm():
+    print(f" -> {p}")
+```
+
+Running the code should produce the power set of collection *c2* ({1, 2, 3}):
+
+```
+c2.perm():
+ -> [1, 2, 3]
+ -> [1, 3, 2]
+ -> [2, 1, 3]
+ -> [2, 3, 1]
+ -> [3, 1, 2]
+ -> [3, 2, 1]
+```
+
+
+<!-- - - - -->
+
+&nbsp;
+
+**Task 5:** Run all tests in *VSCode* and in the terminal, including tests in
+[*tests/collections/test_collection_perm.py*](tests/collections/test_collection_perm.py):
+
+```sh
+pytest -v
+
+make tests
+```
+```
+pytest -v
+========================================================================================================================== test session starts ==========================================================================================================================
+platform win32 -- Python 3.12.0, pytest-8.4.2, pluggy-1.6.0 -- C:\Users\svgr2\AppData\Local\Programs\Python\Python312\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Sven1\svgr2\workspaces\cs4bd\py-fun
+collected 32 items
+
+tests/calculator/test_calculator.py::TestCalculator::test_add PASSED                                                                                                                                                                                               [  3%]
+tests/calculator/test_calculator.py::TestCalculator::test_div PASSED                                                                                                                                                                                               [  6%]
+tests/calculator/test_calculator.py::TestCalculator::test_factorize PASSED                                                                                                                                                                                         [  9%]
+tests/calculator/test_calculator.py::TestCalculator::test_invalid_string_conversion PASSED                                                                                                                                                                         [ 12%]
+tests/calculator/test_calculator.py::TestCalculator::test_mul PASSED                                                                                                                                                                                               [ 15%]
+tests/calculator/test_calculator.py::TestCalculator::test_multilingual_string_conversion PASSED                                                                                                                                                                    [ 18%]
+tests/calculator/test_calculator.py::TestCalculator::test_singleton_pattern PASSED                                                                                                                                                                                 [ 21%]
+tests/calculator/test_calculator.py::TestCalculator::test_sub PASSED                                                                                                                                                                                               [ 25%]
+tests/collections/test_collection.py::TestCollection::test_add_only_keeps_unique_set_items PASSED                                                                                                                                                                  [ 28%]
+tests/collections/test_collection.py::TestCollection::test_constructor_accepts_list_and_set_iterables PASSED                                                                                                                                                       [ 31%]
+tests/collections/test_collection.py::TestCollection::test_constructor_accepts_variadic_items_and_set_mode PASSED                                                                                                                                                  [ 34%]
+tests/collections/test_collection.py::TestCollection::test_contains_and_add PASSED                                                                                                                                                                                 [ 37%]
+tests/collections/test_collection.py::TestCollection::test_contains_and_add_in_set PASSED                                                                                                                                                                          [ 40%]
+tests/collections/test_collection.py::TestCollection::test_perm_gen_of_empty_collection_yields_empty_permutation PASSED                                                                                                                                            [ 43%]
+tests/collections/test_collection.py::TestCollection::test_perm_gen_preserves_duplicate_positions PASSED                                                                                                                                                           [ 46%]
+tests/collections/test_collection.py::TestCollection::test_perm_gen_yields_permutations_lazily PASSED                                                                                                                                                              [ 50%]
+tests/collections/test_collection.py::TestCollection::test_perm_of_empty_collection_contains_empty_permutation PASSED                                                                                                                                              [ 53%]
+tests/collections/test_collection.py::TestCollection::test_perm_preserves_duplicate_positions PASSED                                                                                                                                                               [ 56%]
+tests/collections/test_collection.py::TestCollection::test_perm_returns_all_full_length_permutations PASSED                                                                                                                                                        [ 59%]
+tests/collections/test_collection.py::TestCollection::test_repr_displays_set_braces PASSED                                                                                                                                                                         [ 62%]
+tests/collections/test_collection.py::TestCollection::test_zip_returns_pairs_and_stops_at_shorter_collection PASSED                                                                                                                                                [ 65%]
+tests/collections/test_collection.py::TestCollection::test_zip_with_empty_collection_returns_empty_collection PASSED                                                                                                                                               [ 68%]
+tests/collections/test_collection_perm.py::TestCollection::test_perm_gen_of_empty_collection_yields_empty_permutation PASSED                                                                                                                                       [ 71%]
+tests/collections/test_collection_perm.py::TestCollection::test_perm_gen_preserves_duplicate_positions PASSED                                                                                                                                                      [ 75%]
+tests/collections/test_collection_perm.py::TestCollection::test_perm_gen_yields_permutations_lazily PASSED                                                                                                                                                         [ 78%]
+tests/collections/test_collection_perm.py::TestCollection::test_perm_of_empty_collection_contains_empty_permutation PASSED                                                                                                                                         [ 81%]
+tests/collections/test_collection_perm.py::TestCollection::test_perm_preserves_duplicate_positions PASSED                                                                                                                                                          [ 84%]
+tests/collections/test_collection_pset.py::TestCollection::test_pset_backtracks_over_each_set_item PASSED                                                                                                                                                          [ 87%]
+tests/collections/test_collection_pset.py::TestCollection::test_pset_gen_of_empty_collection_yields_empty_set PASSED                                                                                                                                               [ 90%]
+tests/collections/test_collection_pset.py::TestCollection::test_pset_gen_yields_all_subsets_without_duplicate_values PASSED                                                                                                                                        [ 93%]
+tests/collections/test_collection_pset.py::TestCollection::test_pset_of_empty_collection_contains_empty_set PASSED                                                                                                                                                 [ 96%]
+tests/collections/test_collection_pset.py::TestCollection::test_pset_returns_all_subsets_without_duplicate_values PASSED                                                                                                                                           [100%]
+========================================================================================================================== 32 passed in 0.20s ===========================================================================================================================
+```
 
 
 <!-- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -->
 
 &nbsp;
 ---
-### 8. Check Project into Local *git* Repository
+### 9. Check Project into Local *git* Repository
 
 Create local *git* repository and initialize with *empty root commit*:
 
@@ -808,7 +1094,7 @@ e83b77d add .gitignore
 
 Commit: `.vscode` with message: *"add .vscode"*.
 
-Commit files: `makefile`, `requirements.txt` with message: *"add makefile,
+Commit files: `Makefile`, `requirements.txt` with message: *"add Makefile,
 requirements.txt"*.
 
 Complete commits such that you have the following commit log:
@@ -820,7 +1106,7 @@ git log --oneline                   # show commit log
 6e81be7 (HEAD -> main) add main.py, src/main.py, src/__init__.py, results.txt
 a8ff4f4 add docs
 fc0f7fc add setup.py
-8404050 add makefile, requirements.txt
+8404050 add Makefile, requirements.txt
 f3fd353 add .vscode
 4718c64 add .gitignore
 5439cbf (tag: root) root commit (empty)
@@ -831,7 +1117,7 @@ f3fd353 add .vscode
 
 &nbsp;
 ---
-### 9. Push Project to Remote *git* Repository
+### 10. Push Project to Remote *git* Repository
 
 Find out how to push a locally created project into a remote *git* repository.
 Set up remote repository with public SSH key access.
@@ -1021,7 +1307,7 @@ or another Git service such as
  |  |   +--launch.json
  |  |   +--launch-terminal.json
  |  |
- |  +--makefile                 # project build file
+ |  +--Makefile                 # project build file
  |  +--requirements.txt         # installation dependencies
  |  +--setup.py                 # python build (create distributabe package)
  |  +--main.py                  # main python file, launches 'src/main.py'
@@ -1038,7 +1324,7 @@ or another Git service such as
  |  |  +-<calculator>           # sub-directory for 'Calculator' test code
  |  |
  |  +-<docs>                    # project documentation
- |  |  +--makefile              # documentation build file
+ |  |  +--Makefile              # documentation build file
  |  |  +--conf.py, index.rst    # other files in 'docs'
  |  |
  |  |
@@ -1061,7 +1347,7 @@ or another Git service such as
  |  |   +--launch.json
  |  |   +--launch-terminal.json
  |  |
- |  +--makefile                 # project build file
+ |  +--Makefile                 # project build file
  |  +--requirements.txt         # installation dependencies
  |  +--setup.py                 # python build (create distributabe package)
  |  +--main.py                  # main python file, launches 'src/main.py'

@@ -3,30 +3,40 @@
 # 
 -path \*__pycache__
 -o \(
- # exclude paths and files to preserve:
+ # preserve project paths:
  ! -path .
- ! -path ./src
- ! -path ./tests
- ! -path ./docs
- ! -path ./docs/index.rst
- ! -path ./\*/calculator
- ! -path ./\*/collections
-
- # exclude anything in paths
  ! -path ./.git\*
  ! -path ./.vscode\*
  ! -path ./.devcontainer\*
- ! -path ./markup\*
- ! -path ./tmp\*
-
- # exclude files
+ # 
+ # preserve project folders (top-level only):
+ ! -path ./src
+ ! -path ./tests
+ ! -path ./docs
+ # 
+ # preserve files in project folder:
  ! -name .keep
  ! -name Makefile
  ! -name README.md
  ! -name requirements.txt
+ ! -path ./pytest.ini
+ ! -path ./docs/index.rst
  ! -name \*.py
+ ! -name \*.tar
+ # 
+ # preserve packages under 'src'
+ ! -path ./\*/calculator
+ ! -path ./\*/collections
+ ! -path ./\*/expressions
+ ! -path ./\*/recursion
+ ! -path ./\*/data-streams
 
- # exclude content removed with the directory
+ # preserve other project folders
+ ! -path ./markup\*
+ ! -path ./tmp\*
+ ! -path ./branches\*
+
+ # find: exclude files that are removed with the directory
  ! -path \*__pycache__/*
  ! -path ./.pytest_cache/\*
  ! -path \*.egg-info/\*

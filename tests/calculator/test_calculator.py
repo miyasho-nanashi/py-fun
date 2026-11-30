@@ -1,10 +1,5 @@
 import unittest
-
-# from . import Calculator
 from . import Calculator
-
-# Assuming the Calculator class and helper functions are defined above 
-# or imported from your module (e.g., `from calculator import Calculator, as_num, factorize`)
 
 class TestCalculator(unittest.TestCase):
     
