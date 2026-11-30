@@ -19,7 +19,7 @@ class Collection(_Collection):
         return result
 
     def pset(self) -> list:
-        items = list(self)
+        items = list(dict.fromkeys(self))
         result = []
         def _bt(start, current):
             result.append(frozenset(current))
